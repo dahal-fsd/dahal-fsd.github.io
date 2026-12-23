@@ -937,7 +937,7 @@ dialog::backdrop {
 
 .trip-launch-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -993,21 +993,18 @@ dialog::backdrop {
   text-overflow: ellipsis;
 }
 
-/* ===== Full-Viewport Embedded Views (Road Trip & StemDeck) ===== */
-body[data-page="trip"],
-body[data-page="stemdeck"] {
+/* ===== Full-Viewport Embedded View (Road Trip) ===== */
+body[data-page="trip"] {
   overflow: hidden;
 }
 
-body[data-page="trip"] #header,
-body[data-page="stemdeck"] #header {
+body[data-page="trip"] #header {
   position: relative;
   background: #0a0d13;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-body[data-page="trip"] #shelves,
-body[data-page="stemdeck"] #shelves {
+body[data-page="trip"] #shelves {
   padding: 0;
   margin: 0;
 }
@@ -1207,82 +1204,155 @@ body[data-page="stemdeck"] #shelves {
   background: rgba(244, 63, 94, 0.28);
 }
 
-.stem-cta {
+.karaoke-mode-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 14px;
   min-height: 46px;
+  padding: 0 14px;
   border-radius: 10px;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #e9d5ff;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e8eaed;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.karaoke-mode-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #f43f5e;
+  cursor: pointer;
+}
+
+.karaoke-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--side-pad) 18px;
+}
+
+.karaoke-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
   font-size: 0.84rem;
   font-weight: 600;
-  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-/* ===== StemDeck Setup Card ===== */
-.stemdeck-setup-wrap {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 24px var(--side-pad);
-  overflow-y: auto;
-}
-
-.stemdeck-card {
-  width: 100%;
-  max-width: 560px;
-  padding: 28px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, rgba(20, 24, 34, 0.96), rgba(11, 13, 19, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.stemdeck-card h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.4rem;
+.karaoke-chip:hover {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.5);
   color: #fff;
 }
 
-.stemdeck-card p {
-  font-size: 0.92rem;
-  color: var(--text-muted);
-  line-height: 1.5;
+.karaoke-results-section {
+  padding: 0 var(--side-pad) 24px;
 }
 
-.stemdeck-steps {
-  margin: 0;
-  padding-left: 20px;
-  color: #cbd5e1;
-  font-size: 0.88rem;
-  line-height: 1.6;
-}
-
-.stemdeck-gw-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.stemdeck-actions {
+.karaoke-results-head {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
+  margin-bottom: 14px;
+}
+
+.karaoke-results-head h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.karaoke-results-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.karaoke-result-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.karaoke-result-wrap .card {
+  width: 100%;
+  flex: none;
+}
+
+.karaoke-dur-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.karaoke-status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(26, 107, 255, 0.1);
+  border: 1px solid rgba(59, 158, 255, 0.35);
+  color: #dbeafe;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.karaoke-status-banner p {
+  margin: 0;
+  flex: 1;
+  min-width: 220px;
+}
+
+@media (max-width: 1100px) {
+  .karaoke-results-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
+  .karaoke-card-wrap {
+    flex: 0 0 calc((100% - 18px) / 1.6);
+  }
+  .karaoke-results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
   .trip-launch-grid {
     grid-template-columns: 1fr;
   }
-  .karaoke-card-wrap {
-    flex: 0 0 calc((100% - 18px) / 1.6);
+}
+
+@media (max-width: 520px) {
+  .karaoke-results-grid {
+    grid-template-columns: 1fr;
   }
 }
 

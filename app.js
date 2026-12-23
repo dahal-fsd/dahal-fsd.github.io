@@ -2,12 +2,12 @@
 (function () {
   'use strict';
 
-  /* ── Road Trip, Karaoke & StemDeck constants ──────────────────── */
+  /* ── Road Trip & Karaoke constants ───────────────────────────── */
   const TRIP_URL = 'https://new-mexico-tour-2026.web.app';
   const KARAOKE_QUEUE_KEY = 'dahalKaraokeQueueV1';
-  const STEMDECK_SESSION_KEY = 'stemdeckSessionUrl';
-  const STEMDECK_EXP_KEY = 'stemdeckSessionExp';
-  const STEMDECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  const GATEWAY_SESSION_KEY = 'dahalGatewaySessionUrl';
+  const GATEWAY_SESSION_EXP_KEY = 'dahalGatewaySessionExp';
+  const GATEWAY_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
   const GATEWAY_ORIGIN_KEY = 'dahalGatewayOrigin';
 
   function loadKaraokeQueue() {
@@ -19,32 +19,32 @@
   function saveKaraokeQueue(q) {
     try { localStorage.setItem(KARAOKE_QUEUE_KEY, JSON.stringify(q)); } catch (_) { /* ignore */ }
   }
-  function getStemdeckSessionUrl() {
+  function isGatewaySessionUrl(str) {
+    return /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443\/s\/[A-Za-z0-9_-]{43}\/$/.test(String(str || ''));
+  }
+  function getGatewaySessionUrl() {
     try {
-      const u = localStorage.getItem(STEMDECK_SESSION_KEY) || '';
-      const exp = Number(localStorage.getItem(STEMDECK_EXP_KEY) || '0');
-      if (!u || !isStemdeckAuthUrl(u) || (exp && Date.now() > exp)) {
-        localStorage.removeItem(STEMDECK_SESSION_KEY);
-        localStorage.removeItem(STEMDECK_EXP_KEY);
+      const u = localStorage.getItem(GATEWAY_SESSION_KEY) || '';
+      const exp = Number(localStorage.getItem(GATEWAY_SESSION_EXP_KEY) || '0');
+      if (!u || !isGatewaySessionUrl(u) || (exp && Date.now() > exp)) {
+        localStorage.removeItem(GATEWAY_SESSION_KEY);
+        localStorage.removeItem(GATEWAY_SESSION_EXP_KEY);
         return '';
       }
       return u;
     } catch (_) { return ''; }
   }
-  function setStemdeckSessionUrl(url) {
+  function setGatewaySessionUrl(url) {
     try {
-      localStorage.setItem(STEMDECK_SESSION_KEY, url);
-      localStorage.setItem(STEMDECK_EXP_KEY, String(Date.now() + STEMDECK_TTL_MS));
+      localStorage.setItem(GATEWAY_SESSION_KEY, url);
+      localStorage.setItem(GATEWAY_SESSION_EXP_KEY, String(Date.now() + GATEWAY_SESSION_TTL_MS));
     } catch (_) { /* ignore */ }
   }
-  function clearStemdeckSessionUrl() {
+  function clearGatewaySessionUrl() {
     try {
-      localStorage.removeItem(STEMDECK_SESSION_KEY);
-      localStorage.removeItem(STEMDECK_EXP_KEY);
+      localStorage.removeItem(GATEWAY_SESSION_KEY);
+      localStorage.removeItem(GATEWAY_SESSION_EXP_KEY);
     } catch (_) { /* ignore */ }
-  }
-  function isStemdeckAuthUrl(str) {
-    return /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:10000\/_auth\?t=[A-Za-z0-9_-]{43}$/.test(String(str || ''));
   }
   function isGatewayOrigin(str) {
     try {
@@ -531,8 +531,7 @@
     grid.className = 'trip-launch-grid';
     [
       { href: '#trip', icon: 'trip-icon', title: 'Road Trip Cockpit', sub: 'Live map, Superchargers, weather & SoC' },
-      { href: '#karaoke', icon: 'karaoke-icon', title: 'Car Karaoke', sub: 'Sing-along queue & instant YouTube karaoke' },
-      { href: '#stemdeck', icon: 'stemdeck-icon', title: 'StemDeck AI Studio', sub: '6-stem mixer, vocal removal & AI karaoke' },
+      { href: '#karaoke', icon: 'karaoke-icon', title: 'Car Karaoke', sub: 'Direct YouTube search & sing-along queue' },
     ].forEach(function (item) {
       const a = document.createElement('a');
       a.className = 'trip-launch-card';
@@ -630,15 +629,9 @@
     const h1 = document.createElement('h1');
     h1.textContent = 'Car Karaoke';
     tools.appendChild(h1);
-    const stemCta = document.createElement('a');
-    stemCta.className = 'stem-cta';
-    stemCta.href = '#stemdeck';
-    stemCta.appendChild(svgUse('stemdeck-icon', 18));
-    stemCta.appendChild(document.createTextNode('AI Vocal Removal → StemDeck'));
-    tools.appendChild(stemCta);
     shelvesContainer.appendChild(tools);
 
-    /* Search / paste URL toolbar */
+    /* Direct YouTube Search / paste URL toolbar */
     const toolbar = document.createElement('div');
     toolbar.className = 'karaoke-toolbar';
     const form = document.createElement('form');
@@ -646,33 +639,89 @@
     const inp = document.createElement('input');
     inp.type = 'search';
     inp.className = 'karaoke-input';
-    inp.placeholder = 'Filter karaoke songs or paste a YouTube link…';
+    inp.placeholder = 'Search any song on YouTube (e.g. "Kesariya", "Bohemian Rhapsody") or paste a link…';
     inp.autocomplete = 'off';
     const goBtn = document.createElement('button');
     goBtn.type = 'submit';
     goBtn.className = 'embed-btn embed-btn-primary';
     goBtn.style.minHeight = '46px';
-    goBtn.textContent = 'Sing / Add';
+    goBtn.textContent = 'Search';
+
+    const modeLabel = document.createElement('label');
+    modeLabel.className = 'karaoke-mode-toggle';
+    const modeCheck = document.createElement('input');
+    modeCheck.type = 'checkbox';
+    modeCheck.checked = true;
+    modeLabel.appendChild(modeCheck);
+    modeLabel.appendChild(document.createTextNode(' Karaoke lyrics'));
+
     const ytSearchBtn = document.createElement('a');
     ytSearchBtn.className = 'embed-btn';
     ytSearchBtn.style.minHeight = '46px';
     ytSearchBtn.target = '_blank';
     ytSearchBtn.rel = 'noopener';
     ytSearchBtn.href = ytSearchUrl('road trip karaoke lyrics');
-    ytSearchBtn.textContent = 'Search YouTube Karaoke ↗';
+    ytSearchBtn.textContent = 'YouTube ↗';
+
     form.appendChild(inp);
     form.appendChild(goBtn);
     toolbar.appendChild(form);
+    toolbar.appendChild(modeLabel);
     toolbar.appendChild(ytSearchBtn);
     shelvesContainer.appendChild(toolbar);
+
+    /* 1-tap quick search chips */
+    const chipsRow = document.createElement('div');
+    chipsRow.className = 'karaoke-chips';
+    [
+      'Bollywood Karaoke',
+      'Nepali Karaoke',
+      '80s / 90s Hits',
+      'Disney Sing-Along',
+      'Classic Rock Karaoke',
+      'Road Trip Hits',
+    ].forEach(function (label) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'karaoke-chip';
+      chip.textContent = label;
+      chip.addEventListener('click', function () {
+        inp.value = label;
+        updateYtFallbackLink(label);
+        renderCatalog(label);
+        runYouTubeSearch(label);
+      });
+      chipsRow.appendChild(chip);
+    });
+    shelvesContainer.appendChild(chipsRow);
 
     /* Persistent queue panel */
     const queuePanel = document.createElement('section');
     queuePanel.className = 'karaoke-queue-panel';
     shelvesContainer.appendChild(queuePanel);
 
+    /* Live YouTube Search Results section */
+    const resultsSection = document.createElement('section');
+    resultsSection.className = 'karaoke-results-section';
+    resultsSection.hidden = true;
+    shelvesContainer.appendChild(resultsSection);
+
     const shelvesHost = document.createElement('div');
     shelvesContainer.appendChild(shelvesHost);
+
+    function effectiveQuery(raw) {
+      const clean = (raw || '').trim();
+      if (!clean) return '';
+      if (modeCheck.checked && !/\b(karaoke|lyrics|instrumental)\b/i.test(clean)) {
+        return clean + ' karaoke lyrics';
+      }
+      return clean;
+    }
+
+    function updateYtFallbackLink(raw) {
+      const eq = effectiveQuery(raw);
+      ytSearchBtn.href = ytSearchUrl(eq || 'road trip karaoke lyrics');
+    }
 
     function renderQueue() {
       const q = loadKaraokeQueue();
@@ -714,7 +763,7 @@
       if (!q.length) {
         const empty = document.createElement('p');
         empty.style.cssText = 'font-size:0.86rem;color:#98a2b3;';
-        empty.textContent = 'Tap "+ Queue" on any song below or paste a YouTube karaoke link to build your parked sing-along lineup.';
+        empty.textContent = 'Search any song above or tap "+ Queue" on any track to build your parked sing-along lineup.';
         queuePanel.appendChild(empty);
         return;
       }
@@ -765,6 +814,169 @@
       queuePanel.appendChild(list);
     }
 
+    function showBanner(msg, fallbackQuery, showPairLink) {
+      resultsSection.hidden = false;
+      resultsSection.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'karaoke-status-banner';
+      const p = document.createElement('p');
+      p.textContent = msg;
+      box.appendChild(p);
+      const acts = document.createElement('div');
+      acts.className = 'embed-toolbar-actions';
+      const ytBtn = document.createElement('a');
+      ytBtn.className = 'embed-btn embed-btn-primary';
+      ytBtn.href = ytSearchUrl(fallbackQuery || 'road trip karaoke lyrics');
+      ytBtn.target = '_blank';
+      ytBtn.rel = 'noopener';
+      ytBtn.textContent = 'Open YouTube Search ↗';
+      acts.appendChild(ytBtn);
+      if (showPairLink) {
+        let savedGw = '';
+        try { savedGw = localStorage.getItem(GATEWAY_ORIGIN_KEY) || ''; } catch (_) { /* ignore */ }
+        if (savedGw && isGatewayOrigin(savedGw)) {
+          const pairBtn = document.createElement('a');
+          pairBtn.className = 'embed-btn';
+          pairBtn.href = savedGw;
+          pairBtn.target = '_blank';
+          pairBtn.rel = 'noopener';
+          pairBtn.textContent = 'Pair Screen ↗';
+          acts.appendChild(pairBtn);
+        }
+      }
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'embed-btn';
+      clr.textContent = 'Dismiss';
+      clr.addEventListener('click', function () {
+        resultsSection.hidden = true;
+        resultsSection.innerHTML = '';
+      });
+      acts.appendChild(clr);
+      box.appendChild(acts);
+      resultsSection.appendChild(box);
+    }
+
+    function makeSearchResultCard(item) {
+      const wrap = document.createElement('div');
+      wrap.className = 'karaoke-result-wrap';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card';
+      const art = document.createElement('span');
+      art.className = 'art';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = ytThumbFallback(item.id);
+      img.alt = '';
+      art.appendChild(img);
+      if (item.duration) {
+        const dur = document.createElement('span');
+        dur.className = 'karaoke-dur-badge';
+        dur.textContent = item.duration;
+        art.appendChild(dur);
+      }
+      const strong = document.createElement('strong');
+      strong.textContent = item.title;
+      const small = document.createElement('small');
+      small.textContent = item.channel || 'YouTube';
+      btn.appendChild(art);
+      btn.appendChild(strong);
+      btn.appendChild(small);
+      btn.addEventListener('click', function () {
+        openPlayer(item.id, item.title);
+      });
+
+      const qBtn = document.createElement('button');
+      qBtn.type = 'button';
+      qBtn.className = 'karaoke-q-btn';
+      qBtn.textContent = '+ Queue';
+      qBtn.addEventListener('click', function () {
+        const cur = loadKaraokeQueue();
+        if (!cur.some(function (x) { return x.id === item.id; })) {
+          cur.push({ id: item.id, title: item.title, channel: item.channel || 'YouTube' });
+          saveKaraokeQueue(cur);
+          renderQueue();
+        }
+        qBtn.textContent = '✓ Queued';
+        setTimeout(function () { qBtn.textContent = '+ Queue'; }, 1200);
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(qBtn);
+      return wrap;
+    }
+
+    let searchSeq = 0;
+    async function runYouTubeSearch(rawQuery) {
+      const q = effectiveQuery(rawQuery);
+      if (!q) return;
+      const gwSessionUrl = getGatewaySessionUrl();
+      if (!gwSessionUrl) {
+        showBanner('Re-open your DahalFlix pairing link once to enable live in-app YouTube search for 7 days.', q, true);
+        return;
+      }
+
+      const mySeq = ++searchSeq;
+      resultsSection.hidden = false;
+      resultsSection.innerHTML = '';
+      const loading = document.createElement('div');
+      loading.className = 'karaoke-status-banner';
+      const lp = document.createElement('p');
+      lp.textContent = 'Searching YouTube for "' + q + '"…';
+      loading.appendChild(lp);
+      resultsSection.appendChild(loading);
+
+      try {
+        const resp = await fetch(gwSessionUrl + 'yt-search?q=' + encodeURIComponent(q), {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (mySeq !== searchSeq) return;
+        if (resp.status === 403) {
+          clearGatewaySessionUrl();
+          showBanner('Your pairing session expired. Re-open your DahalFlix pairing link to re-enable live YouTube search.', q, true);
+          return;
+        }
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        const items = Array.isArray(data.results) ? data.results.filter(function (x) {
+          return x && typeof x.id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(x.id);
+        }) : [];
+        if (!items.length) {
+          showBanner('No YouTube videos found for "' + q + '". Try another search term.', q, false);
+          return;
+        }
+
+        resultsSection.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'karaoke-results-head';
+        const ht = document.createElement('h2');
+        ht.textContent = 'YouTube Results · ' + q;
+        const clrBtn = document.createElement('button');
+        clrBtn.type = 'button';
+        clrBtn.className = 'embed-btn';
+        clrBtn.textContent = 'Clear results';
+        clrBtn.addEventListener('click', function () {
+          resultsSection.hidden = true;
+          resultsSection.innerHTML = '';
+        });
+        head.appendChild(ht);
+        head.appendChild(clrBtn);
+        resultsSection.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'karaoke-results-grid';
+        items.forEach(function (item) {
+          grid.appendChild(makeSearchResultCard(item));
+        });
+        resultsSection.appendChild(grid);
+      } catch (_) {
+        if (mySeq !== searchSeq) return;
+        showBanner('Live YouTube search is temporarily unreachable. You can open YouTube search directly or browse the curated songs below.', q, true);
+      }
+    }
+
     function makeKaraokeCard(song) {
       const wrap = document.createElement('div');
       wrap.className = 'karaoke-card-wrap';
@@ -801,7 +1013,7 @@
       if (!filtered.length) {
         const p = document.createElement('p');
         p.style.cssText = 'padding:10px var(--side-pad);color:#98a2b3;';
-        p.textContent = 'No curated matches — tap "Search YouTube Karaoke ↗" or paste any YouTube karaoke URL above.';
+        p.textContent = 'No curated matches — tap "Search" above to find it directly on YouTube.';
         shelvesHost.appendChild(p);
         return;
       }
@@ -820,8 +1032,12 @@
 
     inp.addEventListener('input', function () {
       const val = inp.value.trim();
-      ytSearchBtn.href = ytSearchUrl(val ? val + ' karaoke lyrics' : 'road trip karaoke lyrics');
+      updateYtFallbackLink(val);
       renderCatalog(val);
+    });
+
+    modeCheck.addEventListener('change', function () {
+      updateYtFallbackLink(inp.value);
     });
 
     form.addEventListener('submit', function (e) {
@@ -835,142 +1051,16 @@
         saveKaraokeQueue(cur);
         renderQueue();
         inp.value = '';
+        updateYtFallbackLink('');
         openPlayer(ytId, 'Karaoke');
         return;
       }
       renderCatalog(val);
+      runYouTubeSearch(val);
     });
 
     renderQueue();
     renderCatalog('');
-  }
-
-  function renderStemDeck() {
-    document.body.dataset.page = 'stemdeck';
-    heroSection.style.display = 'none';
-    shelvesContainer.innerHTML = '';
-
-    const wrap = document.createElement('div');
-    wrap.className = 'app-embed-view';
-    const stemAuthUrl = getStemdeckSessionUrl();
-
-    if (stemAuthUrl) {
-      const directOrigin = new URL(stemAuthUrl).origin;
-      const bar = document.createElement('div');
-      bar.className = 'embed-toolbar';
-      const ttl = document.createElement('div');
-      ttl.className = 'embed-toolbar-title';
-      ttl.appendChild(svgUse('stemdeck-icon', 18));
-      ttl.appendChild(document.createTextNode('StemDeck Studio · AI Stems & Karaoke'));
-      const acts = document.createElement('div');
-      acts.className = 'embed-toolbar-actions';
-
-      const openTab = document.createElement('a');
-      openTab.className = 'embed-btn embed-btn-primary';
-      openTab.href = stemAuthUrl;
-      openTab.target = '_blank';
-      openTab.rel = 'noopener';
-      openTab.textContent = 'Open Full Tab ↗';
-
-      const resetBtn = document.createElement('button');
-      resetBtn.type = 'button';
-      resetBtn.className = 'embed-btn';
-      resetBtn.textContent = 'Unpair';
-      resetBtn.addEventListener('click', function () {
-        clearStemdeckSessionUrl();
-        renderStemDeck();
-      });
-
-      acts.appendChild(openTab);
-      acts.appendChild(resetBtn);
-      bar.appendChild(ttl);
-      bar.appendChild(acts);
-
-      const frame = document.createElement('iframe');
-      frame.className = 'app-embed-frame';
-      frame.src = stemAuthUrl;
-      frame.title = 'StemDeck AI Stem Studio & Karaoke';
-      frame.allow = 'autoplay; fullscreen; microphone; local-network ' + directOrigin + '; loopback-network ' + directOrigin;
-      frame.dataset.origin = directOrigin;
-
-      wrap.appendChild(bar);
-      wrap.appendChild(frame);
-      shelvesContainer.appendChild(wrap);
-      return;
-    }
-
-    let savedGw = '';
-    try { savedGw = localStorage.getItem(GATEWAY_ORIGIN_KEY) || ''; } catch (_) { /* ignore */ }
-
-    const setupWrap = document.createElement('div');
-    setupWrap.className = 'stemdeck-setup-wrap';
-    const card = document.createElement('div');
-    card.className = 'stemdeck-card';
-
-    const h2 = document.createElement('h2');
-    h2.appendChild(svgUse('stemdeck-icon', 28));
-    h2.appendChild(document.createTextNode('StemDeck AI Studio & Karaoke'));
-
-    const desc = document.createElement('p');
-    desc.textContent = 'Split any song into vocals, drums, bass, guitar, piano, and other using your home AMD GPU, then sing along in StemDeck Karaoke Mode with word-by-word lyrics.';
-
-    const steps = document.createElement('ol');
-    steps.className = 'stemdeck-steps';
-    [
-      'On your phone (with Tailscale ON), open your private pairing page (port :8444) and tap Create code.',
-      'Open your public pairing gateway below, enter the 10-digit code while parked.',
-      'Tap Open DahalFlix to unlock both Stremio streaming and StemDeck for 7 days (the whole road trip).'
-    ].forEach(function (txt) {
-      const li = document.createElement('li');
-      li.textContent = txt;
-      steps.appendChild(li);
-    });
-
-    const gwRow = document.createElement('div');
-    gwRow.className = 'stemdeck-gw-row';
-    const gwInput = document.createElement('input');
-    gwInput.type = 'url';
-    gwInput.className = 'karaoke-input';
-    gwInput.placeholder = 'https://<your-host>.ts.net:8443/';
-    gwInput.value = savedGw;
-    gwInput.setAttribute('aria-label', 'Pairing gateway URL');
-
-    const savePairBtn = document.createElement('button');
-    savePairBtn.type = 'button';
-    savePairBtn.className = 'embed-btn embed-btn-primary';
-    savePairBtn.style.minHeight = '46px';
-    savePairBtn.textContent = 'Pair Screen ↗';
-
-    savePairBtn.addEventListener('click', function () {
-      const raw = gwInput.value.trim();
-      if (!isGatewayOrigin(raw)) {
-        gwInput.focus();
-        return;
-      }
-      const normalized = new URL(raw).origin + '/';
-      try { localStorage.setItem(GATEWAY_ORIGIN_KEY, normalized); } catch (_) { /* ignore */ }
-      window.open(normalized, '_blank', 'noopener');
-    });
-
-    gwRow.appendChild(gwInput);
-    gwRow.appendChild(savePairBtn);
-
-    const actions = document.createElement('div');
-    actions.className = 'stemdeck-actions';
-    const karaokeFallback = document.createElement('a');
-    karaokeFallback.className = 'embed-btn';
-    karaokeFallback.href = '#karaoke';
-    karaokeFallback.textContent = 'Use Instant YouTube Karaoke →';
-    actions.appendChild(karaokeFallback);
-
-    card.appendChild(h2);
-    card.appendChild(desc);
-    card.appendChild(steps);
-    card.appendChild(gwRow);
-    card.appendChild(actions);
-    setupWrap.appendChild(card);
-    wrap.appendChild(setupWrap);
-    shelvesContainer.appendChild(wrap);
   }
 
   function renderYouTube() {
@@ -1107,14 +1197,11 @@
     if (hash.startsWith('connect=')) {
       const params = new URLSearchParams(hash);
       const url = params.get('connect');
-      const stem = params.get('stem');
       history.replaceState(null, '', '#stremio');
       hash = 'stremio';
-      if (stem && isStemdeckAuthUrl(stem)) {
-        setStemdeckSessionUrl(stem);
-      }
-      if (url && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443\/s\/[A-Za-z0-9_-]{43}\/$/.test(url)) {
+      if (url && isGatewaySessionUrl(url)) {
         try { localStorage.setItem(GATEWAY_ORIGIN_KEY, new URL(url).origin + '/'); } catch (_) { /* ignore */ }
+        setGatewaySessionUrl(url);
         openStremio('https://web.stremio.com/#/settings?streamingServerUrl=' + encodeURIComponent(url), 'Confirm streaming server');
       }
     }
@@ -1126,7 +1213,6 @@
       case 'stremio': renderStremio(); break;
       case 'trip': renderTrip(); break;
       case 'karaoke': renderKaraoke(); break;
-      case 'stemdeck': renderStemDeck(); break;
       default: renderHome(); break;
     }
   }
