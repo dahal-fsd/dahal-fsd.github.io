@@ -7,7 +7,9 @@
   <title>DahalFlix</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="player.css">
   <script src="catalog.js" defer></script>
+  <script src="playback.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="home">
@@ -168,7 +170,52 @@
       <svg width="24" height="24" aria-hidden="true"><use href="#close"/></svg>
     </button>
   </div>
-  <div id="embed"></div>
+  <div id="playerStage">
+    <div id="embed"></div>
+    <div id="transport" hidden role="group" aria-label="Playback controls">
+      <button type="button" id="ytRestart" class="ctrl-btn" aria-label="Start over">
+        <svg width="24" height="24" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+        </svg>
+      </button>
+      <button type="button" id="ytBack" class="ctrl-btn" aria-label="Back 10 seconds">
+        <svg width="28" height="28" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M9 2 5 6l4 4M5 6h8a8 8 0 1 1-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="12" y="17" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor">10</text>
+        </svg>
+      </button>
+      <button type="button" id="ytPlay" class="ctrl-btn" aria-pressed="false" aria-label="Play">
+        <svg class="play-symbol" width="24" height="24" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+          <use href="#play-icon"/>
+        </svg>
+        <svg class="pause-symbol" width="24" height="24" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+        </svg>
+      </button>
+      <button type="button" id="ytForward" class="ctrl-btn" aria-label="Forward 10 seconds">
+        <svg width="28" height="28" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M9 2 5 6l4 4M5 6h8a8 8 0 1 1-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" transform="translate(24 0) scale(-1 1)"/>
+          <text x="12" y="17" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor">10</text>
+        </svg>
+      </button>
+      <span id="ytTime">0:00 / 0:00</span>
+      <select id="ytRate" aria-label="Playback speed">
+        <option value="1">1×</option>
+      </select>
+      <button type="button" id="ytFullscreen" class="ctrl-btn" aria-label="Toggle fullscreen">
+        <svg class="fs-enter" width="24" height="24" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+          <use href="#fullscreen-icon"/>
+        </svg>
+        <svg class="fs-exit" width="24" height="24" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+          <use href="#exit-fullscreen-icon"/>
+        </svg>
+      </button>
+    </div>
+    <div id="playbackNotice" hidden role="status">
+      <span id="playbackMessage"></span>
+      <button type="button" id="ytRetry">Retry</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Finder Dialog -->

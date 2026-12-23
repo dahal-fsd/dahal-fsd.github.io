@@ -82,6 +82,7 @@
     return 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
   }
   function ytEmbed(id) {
+    if (window.DahalPlayback) return window.DahalPlayback.source(id);
     return 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
   }
   function ytWatch(id) {
@@ -160,6 +161,7 @@
   }
 
   function renderPlayerDialog(service, embedSrc, externalHref, title, ariaLabel, extText) {
+    window.DahalPlayback?.detach();
     videoTitleEl.textContent = title || '';
     externalLink.href = externalHref;
     externalLink.target = service === 'stremio' ? '_self' : '_blank';
@@ -184,11 +186,13 @@
   function openPlayer(ytId, title) {
     karaokeCtx = null;
     renderPlayerDialog('youtube', ytEmbed(ytId), ytWatch(ytId), title, 'YouTube player', 'Open in YouTube');
+    window.DahalPlayback?.attach(embedDiv.firstElementChild, ytId);
   }
 
   function openKaraokePlayer(ytId, title, vocalsOn) {
     karaokeCtx = { id: ytId, title: title || 'Karaoke', vocalsOn: Boolean(vocalsOn) };
     renderPlayerDialog('youtube', ytEmbed(ytId), ytWatch(ytId), karaokeCtx.title, 'Karaoke player', 'Open in YouTube');
+    window.DahalPlayback?.attach(embedDiv.firstElementChild, ytId);
     syncPlayerVocalBtn();
   }
 
@@ -200,6 +204,7 @@
   }
 
   function closePlayer() {
+    window.DahalPlayback?.detach();
     karaokeCtx = null;
     if (playerVocalBtn) playerVocalBtn.hidden = true;
     embedDiv.innerHTML = '';
@@ -211,6 +216,8 @@
     if (e.target === playerDlg) closePlayer();
   });
   playerDlg.addEventListener('close', function () {
+    if (playerDlg.open) return;
+    window.DahalPlayback?.detach();
     karaokeCtx = null;
     if (playerVocalBtn) playerVocalBtn.hidden = true;
     embedDiv.innerHTML = '';
@@ -300,6 +307,19 @@
   $('#search').addEventListener('click', openFinder);
 
   /* Build a card for a video or movie */
+  function updateProgress(mark) {
+    const saved = window.DahalPlayback?.progress(mark.dataset.videoId);
+    mark.style.width = (saved?.duration ? 100 * saved.time / saved.duration : 0) + '%';
+  }
+  function trackVideoCard(art, id) {
+    const mark = document.createElement('span');
+    mark.className = 'watch-progress';
+    mark.dataset.videoId = id;
+    art.appendChild(mark);
+    updateProgress(mark);
+  }
+  document.addEventListener('dahal-progress', () => document.querySelectorAll('.watch-progress').forEach(updateProgress));
+
   function makeVideoCard(video, onPlay) {
     const btn = document.createElement('button');
     btn.className = 'card';
@@ -312,6 +332,7 @@
     img.alt = '';
     img.onerror = function () { this.onerror = null; this.src = ytThumbFallback(video.id); };
     art.appendChild(img);
+    trackVideoCard(art, video.id);
     if (video.duration) {
       const dur = document.createElement('span');
       dur.className = 'duration';
@@ -1231,6 +1252,7 @@
           const img = document.createElement('img');
           img.loading = 'lazy';
           img.src = ytThumb(m.trailer);
+          trackVideoCard(art, m.trailer);
           img.alt = '';
           img.onerror = function () { this.onerror = null; this.src = ytThumbFallback(m.trailer); };
           art.appendChild(img);
