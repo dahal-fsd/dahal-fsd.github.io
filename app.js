@@ -6,6 +6,8 @@
   const TRIP_URL = 'https://new-mexico-tour-2026.web.app';
   const KARAOKE_QUEUE_KEY = 'dahalKaraokeQueueV1';
   const STEMDECK_SESSION_KEY = 'stemdeckSessionUrl';
+  const STEMDECK_EXP_KEY = 'stemdeckSessionExp';
+  const STEMDECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
   const GATEWAY_ORIGIN_KEY = 'dahalGatewayOrigin';
 
   function loadKaraokeQueue() {
@@ -19,9 +21,27 @@
   }
   function getStemdeckSessionUrl() {
     try {
-      const u = sessionStorage.getItem(STEMDECK_SESSION_KEY) || '';
-      return isStemdeckAuthUrl(u) ? u : '';
+      const u = localStorage.getItem(STEMDECK_SESSION_KEY) || '';
+      const exp = Number(localStorage.getItem(STEMDECK_EXP_KEY) || '0');
+      if (!u || !isStemdeckAuthUrl(u) || (exp && Date.now() > exp)) {
+        localStorage.removeItem(STEMDECK_SESSION_KEY);
+        localStorage.removeItem(STEMDECK_EXP_KEY);
+        return '';
+      }
+      return u;
     } catch (_) { return ''; }
+  }
+  function setStemdeckSessionUrl(url) {
+    try {
+      localStorage.setItem(STEMDECK_SESSION_KEY, url);
+      localStorage.setItem(STEMDECK_EXP_KEY, String(Date.now() + STEMDECK_TTL_MS));
+    } catch (_) { /* ignore */ }
+  }
+  function clearStemdeckSessionUrl() {
+    try {
+      localStorage.removeItem(STEMDECK_SESSION_KEY);
+      localStorage.removeItem(STEMDECK_EXP_KEY);
+    } catch (_) { /* ignore */ }
   }
   function isStemdeckAuthUrl(str) {
     return /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:10000\/_auth\?t=[A-Za-z0-9_-]{43}$/.test(String(str || ''));
@@ -857,7 +877,7 @@
       resetBtn.className = 'embed-btn';
       resetBtn.textContent = 'Unpair';
       resetBtn.addEventListener('click', function () {
-        try { sessionStorage.removeItem(STEMDECK_SESSION_KEY); } catch (_) { /* ignore */ }
+        clearStemdeckSessionUrl();
         renderStemDeck();
       });
 
@@ -899,7 +919,7 @@
     [
       'On your phone (with Tailscale ON), open your private pairing page (port :8444) and tap Create code.',
       'Open your public pairing gateway below, enter the 10-digit code while parked.',
-      'Tap Open DahalFlix to unlock both Stremio streaming and StemDeck for 8 hours.'
+      'Tap Open DahalFlix to unlock both Stremio streaming and StemDeck for 7 days (the whole road trip).'
     ].forEach(function (txt) {
       const li = document.createElement('li');
       li.textContent = txt;
@@ -1091,7 +1111,7 @@
       history.replaceState(null, '', '#stremio');
       hash = 'stremio';
       if (stem && isStemdeckAuthUrl(stem)) {
-        try { sessionStorage.setItem(STEMDECK_SESSION_KEY, stem); } catch (_) { /* ignore */ }
+        setStemdeckSessionUrl(stem);
       }
       if (url && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443\/s\/[A-Za-z0-9_-]{43}\/$/.test(url)) {
         try { localStorage.setItem(GATEWAY_ORIGIN_KEY, new URL(url).origin + '/'); } catch (_) { /* ignore */ }
