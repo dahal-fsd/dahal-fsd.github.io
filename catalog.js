@@ -42,5 +42,5 @@ const karaokeSongs = [
   { id: "PSxwJ1QYzf0", title: "Levitating (Karaoke)", channel: "Sing Note", category: "Pop & Family" },
   { id: "pLIPTGkgRTQ", title: "Let It Go — Frozen (Karaoke)", channel: "Toufic Batache", category: "Pop & Family" },
   { id: "NqwFoQq-60c", title: "Resham Firiri (Karaoke)", channel: "BEAT TWENTYSIX", category: "Nepali & South Asian" },
-  { id: "k3ZjN3XSMBE", title: "Kesariya — Brahmāstra (Karaoke)", channel: "Sing India Karaoke", category: "Nepali & South Asian" }
+  { id: "MdAYzuAL3yg", title: "Kesariya — Brahmāstra (Lyrics)", channel: "Lyrics By GS", category: "Nepali & South Asian" }
 ];

@@ -870,7 +870,7 @@
       frame.className = 'app-embed-frame';
       frame.src = stemAuthUrl;
       frame.title = 'StemDeck AI Stem Studio & Karaoke';
-      frame.allow = 'autoplay; fullscreen; microphone';
+      frame.allow = 'autoplay; fullscreen; microphone; local-network ' + directOrigin + '; loopback-network ' + directOrigin;
       frame.dataset.origin = directOrigin;
 
       wrap.appendChild(bar);
