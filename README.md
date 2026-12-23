@@ -14,6 +14,8 @@ Edit `catalog.js` to change the curated selections. The first four movies need t
 
 Both services open in the same player dialog by default. Stremio Web handles sign-in, source selection and playback. Some formats require [Stremio Service](https://blog.stremio.com/using-stremio-service/).
 
+To use a local Stremio Service, open Stremio on the computer running the service and allow the browser’s device access prompt. If the first request timed out, close and reopen the player. In Stremio, check **Settings → Streaming** for the server status. The local address refers to the device running the browser. Other devices do not automatically use this computer's service.
+
 ## Stremio sign-in
 
 Choose **Stremio → Log in** to open Stremio's own login form. On smaller screens, scroll down inside the player for email and password. If the form or provider popup fails, select **Log in directly**. To keep using that browser session, enable the same-tab option on the Stremio page. DahalFlix saves only that preference. It does not collect your credentials.

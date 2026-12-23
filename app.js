@@ -93,7 +93,8 @@
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
     iframe.allow = 'fullscreen; autoplay; encrypted-media; picture-in-picture';
-    iframe.allowFullscreen = true;
+    // Let Stremio ask the browser for access to the local Stremio Service.
+    if (service === 'stremio') iframe.allow += '; loopback-network https://web.stremio.com';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.title = title || ariaLabel;
     iframe.style.cssText = 'width:100%;height:100%;border:0';
