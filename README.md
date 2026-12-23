@@ -12,6 +12,10 @@ Push these files to the root of a GitHub repository on `main`. Under **Settings 
 
 Edit `catalog.js` to change the curated selections. The first four movies need trailers and matching `assets/<IMDb ID>.jpg` backdrops. Search filters these selections and accepts YouTube and Stremio Web links.
 
-Both services open in the same player dialog. Stremio Web handles sign-in, source selection and playback. If the browser blocks embedded playback or sign-in, use **Open in Stremio**. Some formats require [Stremio Service](https://blog.stremio.com/using-stremio-service/).
+Both services open in the same player dialog by default. Stremio Web handles sign-in, source selection and playback. Some formats require [Stremio Service](https://blog.stremio.com/using-stremio-service/).
+
+## Stremio sign-in
+
+Choose **Stremio → Log in** to open Stremio's own login form. On smaller screens, scroll down inside the player for email and password. If the form or provider popup fails, select **Log in directly**. To keep using that browser session, enable the same-tab option on the Stremio page. DahalFlix saves only that preference. It does not collect your credentials.
 
 Artwork comes from [MetaHub](https://images.metahub.space/) via Stremio Cinemeta. Video thumbnails and embeds come from YouTube. Artwork and trademarks belong to their respective owners. Inter is included under the [SIL Open Font License](assets/inter-LICENSE.txt).

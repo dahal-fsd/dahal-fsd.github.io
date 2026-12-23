@@ -2,6 +2,11 @@
 (function () {
   'use strict';
 
+  /* ── Stremio login ───────────────────────────────────────────── */
+  const loginUrl = 'https://web.stremio.com/#/intro?form=login';
+  let direct = false;
+  try { direct = localStorage.getItem('stremioDirect') === '1'; } catch (_) { /* Storage may be disabled. */ }
+
   /* ── helpers ─────────────────────────────────────────────────── */
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
@@ -79,9 +84,11 @@
   function renderPlayerDialog(service, embedSrc, externalHref, title, ariaLabel, extText) {
     videoTitleEl.textContent = title || '';
     externalLink.href = externalHref;
-    externalLink.textContent = extText;
+    externalLink.target = service === 'stremio' ? '_self' : '_blank';
+    externalLink.textContent = embedSrc === loginUrl ? 'Log in directly' : extText;
     playerDlg.setAttribute('aria-label', ariaLabel);
     playerDlg.dataset.service = service;
+    if (playerLoginBtn) playerLoginBtn.hidden = service !== 'stremio' || embedSrc === loginUrl;
     embedDiv.innerHTML = '';
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
@@ -91,7 +98,7 @@
     iframe.title = title || ariaLabel;
     iframe.style.cssText = 'width:100%;height:100%;border:0';
     embedDiv.appendChild(iframe);
-    playerDlg.showModal();
+    if (!playerDlg.open) playerDlg.showModal();
   }
 
   function openPlayer(ytId, title) {
@@ -100,6 +107,7 @@
 
   function openStremio(url, title) {
     if (finderDlg.open) finderDlg.close();
+    if (direct) { location.assign(url); return; }
     renderPlayerDialog('stremio', url, url, title || 'Stremio', 'Stremio player', 'Open in Stremio');
   }
 
@@ -113,6 +121,13 @@
     if (e.target === playerDlg) closePlayer();
   });
   playerDlg.addEventListener('close', function () { embedDiv.innerHTML = ''; });
+
+  const playerLoginBtn = $('#playerLogin');
+  if (playerLoginBtn) {
+    playerLoginBtn.addEventListener('click', function () {
+      openStremio(loginUrl, 'Stremio login');
+    });
+  }
 
   /* Delegated click handler for Stremio anchors (normal left clicks only) */
   document.addEventListener('click', function (e) {
@@ -560,7 +575,28 @@
     openLink.rel = 'noopener';
     openLink.textContent = 'Open Stremio';
     tools.appendChild(openLink);
+    const loginBtn = document.createElement('button');
+    loginBtn.className = 'login-action';
+    loginBtn.type = 'button';
+    loginBtn.textContent = 'Log in';
+    loginBtn.addEventListener('click', function () {
+      openStremio(loginUrl, 'Stremio login');
+    });
+    tools.appendChild(loginBtn);
     shelvesContainer.appendChild(tools);
+
+    const directLabel = document.createElement('label');
+    directLabel.className = 'direct-mode';
+    const directCheckbox = document.createElement('input');
+    directCheckbox.type = 'checkbox';
+    directCheckbox.checked = direct;
+    directCheckbox.addEventListener('change', function () {
+      direct = directCheckbox.checked;
+      try { localStorage.setItem('stremioDirect', direct ? '1' : '0'); } catch (_) { /* Storage may be disabled. */ }
+    });
+    directLabel.appendChild(directCheckbox);
+    directLabel.appendChild(document.createTextNode(' Open Stremio in this tab instead of the player'));
+    shelvesContainer.appendChild(directLabel);
 
     /* Group movies by genre */
     const genres = {};
