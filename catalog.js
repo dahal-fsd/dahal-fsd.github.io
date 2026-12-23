@@ -31,3 +31,16 @@ const videos = [
   { id: "1La4QzGeaaQ", title: "Peru in 8K HDR", channel: "Jacob + Katie Schwarz", duration: "5:38", category: "Travel & nature" },
   { id: "dQw4w9WgXcQ", title: "Never Gonna Give You Up", channel: "Rick Astley", duration: "3:33", category: "Music" }
 ];
+
+const karaokeSongs = [
+  { id: "NzLTH93B620", title: "Take Me Home, Country Roads (Karaoke)", channel: "Zoom Karaoke Official", category: "Road Trip Anthems" },
+  { id: "tzbsJjq7MME", title: "Hotel California (Karaoke)", channel: "Karaoke PH", category: "Road Trip Anthems" },
+  { id: "xyF04rAhHaQ", title: "Bohemian Rhapsody (Karaoke)", channel: "Starlight Karaoke", category: "Road Trip Anthems" },
+  { id: "gzsSSqAN-jI", title: "Don't Stop Believin' (Karaoke)", channel: "Zoom Karaoke Official", category: "Road Trip Anthems" },
+  { id: "JmaMmqKhm9s", title: "Mr. Brightside (Karaoke)", channel: "PitchHighway Karaoke", category: "Road Trip Anthems" },
+  { id: "6NY6KRcK4BQ", title: "Blinding Lights (Karaoke)", channel: "Musisi Karaoke", category: "Pop & Family" },
+  { id: "PSxwJ1QYzf0", title: "Levitating (Karaoke)", channel: "Sing Note", category: "Pop & Family" },
+  { id: "pLIPTGkgRTQ", title: "Let It Go — Frozen (Karaoke)", channel: "Toufic Batache", category: "Pop & Family" },
+  { id: "NqwFoQq-60c", title: "Resham Firiri (Karaoke)", channel: "BEAT TWENTYSIX", category: "Nepali & South Asian" },
+  { id: "k3ZjN3XSMBE", title: "Kesariya — Brahmāstra (Karaoke)", channel: "Sing India Karaoke", category: "Nepali & South Asian" }
+];

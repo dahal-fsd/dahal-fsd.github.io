@@ -106,9 +106,10 @@ img {
 #main-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: clamp(14px, 1.8vw, 26px);
   margin-left: 0;
   justify-self: center;
+  white-space: nowrap;
 }
 
 #main-nav a {
@@ -926,5 +927,374 @@ dialog::backdrop {
 
   #main-nav a {
     font-size: 0.8rem;
+  }
+}
+
+/* ===== Road Trip Hub (Home quick-launch) ===== */
+.trip-hub-section {
+  padding: 20px var(--side-pad) 6px;
+}
+
+.trip-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.trip-launch-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(22, 27, 38, 0.92), rgba(14, 17, 24, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  min-height: 76px;
+}
+
+.trip-launch-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 158, 255, 0.55);
+  background: linear-gradient(145deg, rgba(28, 35, 50, 0.96), rgba(16, 20, 29, 0.98));
+}
+
+.trip-launch-icon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.trip-launch-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.trip-launch-copy strong {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.trip-launch-copy span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Full-Viewport Embedded Views (Road Trip & StemDeck) ===== */
+body[data-page="trip"],
+body[data-page="stemdeck"] {
+  overflow: hidden;
+}
+
+body[data-page="trip"] #header,
+body[data-page="stemdeck"] #header {
+  position: relative;
+  background: #0a0d13;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body[data-page="trip"] #shelves,
+body[data-page="stemdeck"] #shelves {
+  padding: 0;
+  margin: 0;
+}
+
+.app-embed-view {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-h));
+  width: 100%;
+  background: #080a0e;
+}
+
+.embed-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px var(--side-pad);
+  min-height: 50px;
+  background: #10141d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+}
+
+.embed-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.embed-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.embed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e8eaed;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.embed-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.embed-btn-primary {
+  background: rgba(26, 107, 255, 0.25);
+  border-color: rgba(59, 158, 255, 0.55);
+  color: #dbeafe;
+}
+
+.app-embed-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #080a0e;
+}
+
+/* ===== Karaoke Tab & Queue ===== */
+.karaoke-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 var(--side-pad) 16px;
+  align-items: center;
+}
+
+.karaoke-search-form {
+  display: flex;
+  flex: 1;
+  min-width: 240px;
+  gap: 8px;
+}
+
+.karaoke-input {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.94rem;
+}
+
+.karaoke-input:focus {
+  outline: none;
+  border-color: var(--azure);
+}
+
+.karaoke-queue-panel {
+  margin: 0 var(--side-pad) 22px;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.08), rgba(18, 21, 28, 0.95));
+  border: 1px solid rgba(244, 63, 94, 0.28);
+}
+
+.karaoke-queue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.karaoke-queue-head h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.karaoke-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.karaoke-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(8, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.karaoke-queue-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.karaoke-queue-meta strong {
+  font-size: 0.88rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karaoke-queue-meta small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.karaoke-card-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 calc((100% - 54px) / 4);
+  min-width: 0;
+}
+
+.karaoke-card-wrap .card {
+  width: 100%;
+  flex: none;
+}
+
+.karaoke-q-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karaoke-q-btn:hover {
+  background: rgba(244, 63, 94, 0.28);
+}
+
+.stem-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  min-height: 46px;
+  border-radius: 10px;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #e9d5ff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ===== StemDeck Setup Card ===== */
+.stemdeck-setup-wrap {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px var(--side-pad);
+  overflow-y: auto;
+}
+
+.stemdeck-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 28px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(20, 24, 34, 0.96), rgba(11, 13, 19, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stemdeck-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.stemdeck-card p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.stemdeck-steps {
+  margin: 0;
+  padding-left: 20px;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.stemdeck-gw-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stemdeck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .trip-launch-grid {
+    grid-template-columns: 1fr;
+  }
+  .karaoke-card-wrap {
+    flex: 0 0 calc((100% - 18px) / 1.6);
+  }
+}
+
+@media (max-width: 800px) {
+  #main-nav {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    gap: 16px;
+    padding: 0 2px;
+  }
+  #main-nav::-webkit-scrollbar {
+    display: none;
   }
 }
