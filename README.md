@@ -14,7 +14,15 @@ Edit `catalog.js` to change the curated selections. The first four movies need t
 
 Both services open in the same player dialog by default. Stremio Web handles sign-in, source selection and playback. Some formats require [Stremio Service](https://blog.stremio.com/using-stremio-service/).
 
-To use a local Stremio Service, open Stremio on the computer running the service and allow the browser’s device access prompt. If the first request timed out, close and reopen the player. In Stremio, check **Settings → Streaming** for the server status. The local address refers to the device running the browser. Other devices do not automatically use this computer's service.
+## Stremio playback
+
+Select **Playback options** on the Stremio page or in the player, then choose a mode for this browser.
+
+- **This computer** uses Stremio Service on the computer running the browser. Allow local network access when prompted, including after reopening the player.
+- **Paired server** uses a separate copy of Stremio Web on the home gateway. Check the hostname before signing in and confirm the streaming server if prompted. This requires the paired gateway and Stremio Service to be running. The gateway validates the paired session for both the player and the conversion requests. This deployment supports HTTPS sources and limits converted video to 1280 pixels wide and audio to stereo.
+- **Standard** opens web.stremio.com with its current settings. The **Open in Stremio** link also opens the official site.
+
+After switching modes, select the stream again. Check **Settings → Streaming** in Stremio for server status. Expired links, provider access restrictions and sources requiring DRM can still prevent playback. The paired gateway runs on the home computer separately from this static site.
 
 ## YouTube playback while parked
 

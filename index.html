@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="player.css">
   <script src="catalog.js" defer></script>
   <script src="playback.js" defer></script>
+  <script src="stremio-mode.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body data-page="home">
@@ -163,6 +164,7 @@
 <dialog id="player" aria-label="Media player">
   <div class="dialog-bar">
     <strong id="videoTitle"></strong>
+    <button type="button" id="playerMode" class="login-action" hidden>Playback options</button>
     <button type="button" id="playerLogin" class="login-action" hidden>Log in</button>
     <button type="button" id="playerVocalToggle" class="vocal-toggle-btn" hidden></button>
     <a id="external" href="#" target="_blank" rel="noopener">Open in YouTube</a>

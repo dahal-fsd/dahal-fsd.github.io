@@ -258,3 +258,12 @@
     font-size: 12px;
   }
 }
+
+@media (max-width: 560px) {
+  #player[data-service="stremio"] .dialog-bar { flex-wrap: wrap; gap: 4px; padding: 6px; }
+  #player[data-service="stremio"] #videoTitle { flex-basis: calc(100% - 54px); }
+  #player[data-service="stremio"] .close { order: -1; }
+  #player[data-service="stremio"] .login-action { padding: 0 7px; font-size: 12px; }
+  #player[data-service="stremio"] #external { font-size: 12px; }
+  #player[data-service="stremio"] #embed { height: calc(100dvh - 144px); }
+}

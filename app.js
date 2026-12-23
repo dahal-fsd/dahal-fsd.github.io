@@ -165,18 +165,22 @@
     videoTitleEl.textContent = title || '';
     externalLink.href = externalHref;
     externalLink.target = service === 'stremio' ? '_self' : '_blank';
-    externalLink.textContent = embedSrc === loginUrl ? 'Log in directly' : extText;
+    externalLink.textContent = externalHref === loginUrl ? 'Log in directly' : extText;
     playerDlg.setAttribute('aria-label', ariaLabel);
     playerDlg.dataset.service = service;
-    if (playerLoginBtn) playerLoginBtn.hidden = service !== 'stremio' || embedSrc === loginUrl;
+    if (playerLoginBtn) playerLoginBtn.hidden = service !== 'stremio' || externalHref === loginUrl;
+    if (playerModeBtn) playerModeBtn.hidden = service !== 'stremio';
     if (playerVocalBtn) playerVocalBtn.hidden = true;
     embedDiv.innerHTML = '';
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
     iframe.allow = 'fullscreen; autoplay; encrypted-media; picture-in-picture';
     // Let Stremio ask the browser for access to the local Stremio Service.
-    if (service === 'stremio') iframe.allow += '; loopback-network https://web.stremio.com; local-network https://web.stremio.com';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    if (service === 'stremio' && !isStremioUrl(embedSrc)) {
+      iframe.referrerPolicy = 'no-referrer';
+      iframe.allow += '; loopback-network ' + new URL(embedSrc).origin + '; local-network ' + new URL(embedSrc).origin;
+    } else if (service === 'stremio') iframe.allow += '; loopback-network https://web.stremio.com; local-network https://web.stremio.com';
+    if (!iframe.referrerPolicy) iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.title = title || ariaLabel;
     iframe.style.cssText = 'width:100%;height:100%;border:0';
     embedDiv.appendChild(iframe);
@@ -199,8 +203,14 @@
   function openStremio(url, title) {
     karaokeCtx = null;
     if (finderDlg.open) finderDlg.close();
-    if (direct) { location.assign(url); return; }
-    renderPlayerDialog('stremio', url, url, title || 'Stremio', 'Stremio player', 'Open in Stremio');
+    const session = getGatewaySessionUrl();
+    if (window.stremioMode?.current() === 'paired' && !session) {
+      window.stremioMode.show('', () => openStremio(url, title));
+      return;
+    }
+    const resolved = window.stremioMode?.resolve(url, session) || url;
+    if (direct) { location.assign(resolved); return; }
+    renderPlayerDialog('stremio', resolved, url, title || 'Stremio', 'Stremio player', 'Open in Stremio');
   }
 
   function closePlayer() {
@@ -266,6 +276,25 @@
   if (playerLoginBtn) {
     playerLoginBtn.addEventListener('click', function () {
       openStremio(loginUrl, 'Stremio login');
+    });
+  }
+
+  const playerModeBtn = $('#playerMode');
+  if (playerModeBtn) {
+    playerModeBtn.addEventListener('click', function () {
+      chooseStremioMode();
+    });
+  }
+
+  function chooseStremioMode() {
+    let url = 'https://web.stremio.com/#/settings';
+    let title = 'Streaming settings';
+    if (playerDlg.open && playerDlg.dataset.service === 'stremio') {
+      url = externalLink.href;
+      title = videoTitleEl.textContent || title;
+    }
+    window.stremioMode.show(getGatewaySessionUrl(), function () {
+      openStremio(url, title);
     });
   }
 
@@ -1293,6 +1322,14 @@
     openLink.rel = 'noopener';
     openLink.textContent = 'Open Stremio';
     tools.appendChild(openLink);
+    const playbackOptionsBtn = document.createElement('button');
+    playbackOptionsBtn.className = 'login-action';
+    playbackOptionsBtn.type = 'button';
+    playbackOptionsBtn.textContent = 'Playback options';
+    playbackOptionsBtn.addEventListener('click', function () {
+      chooseStremioMode();
+    });
+    tools.appendChild(playbackOptionsBtn);
     const loginBtn = document.createElement('button');
     loginBtn.className = 'login-action';
     loginBtn.type = 'button';
@@ -1342,9 +1379,12 @@
       history.replaceState(null, '', '#stremio');
       hash = 'stremio';
       if (url && isGatewaySessionUrl(url)) {
+        if (url !== getGatewaySessionUrl()) {
+          try { localStorage.removeItem('dahalStremioMode'); } catch { /* Storage unavailable. */ }
+        }
         try { localStorage.setItem(GATEWAY_ORIGIN_KEY, new URL(url).origin + '/'); } catch (_) { /* ignore */ }
         setGatewaySessionUrl(url);
-        openStremio('https://web.stremio.com/#/settings?streamingServerUrl=' + encodeURIComponent(url), 'Confirm streaming server');
+        chooseStremioMode();
       }
     }
     setActiveNav(hash);
