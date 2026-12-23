@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DahalFlix</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-page="home">
+
+<!-- Inline SVG symbol definitions -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- YouTube icon -->
+    <symbol id="youtube" viewBox="0 0 32 24">
+      <rect width="32" height="24" rx="5" fill="#ff0000"/>
+      <polygon points="12,6 12,18 22,12" fill="#fff"/>
+    </symbol>
+    <!-- Stremio icon -->
+    <symbol id="stremio" viewBox="0 0 24 24">
+      <defs>
+        <linearGradient id="stremio-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a485ff"/>
+          <stop offset="100%" stop-color="#6435f4"/>
+        </linearGradient>
+      </defs>
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="url(#stremio-grad)" transform="rotate(45 12 12)"/>
+      <polygon points="10,8 10,16 16,12" fill="#fff"/>
+    </symbol>
+    <!-- Left chevron -->
+    <symbol id="left" viewBox="0 0 24 24">
+      <polyline points="15,4 7,12 15,20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Right chevron -->
+    <symbol id="right" viewBox="0 0 24 24">
+      <polyline points="9,4 17,12 9,20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Close X -->
+    <symbol id="close" viewBox="0 0 24 24">
+      <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- Search icon -->
+    <symbol id="search-icon" viewBox="0 0 24 24">
+      <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- Fullscreen icon -->
+    <symbol id="fullscreen-icon" viewBox="0 0 24 24">
+      <path d="M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4z" fill="currentColor"/>
+    </symbol>
+    <!-- Exit fullscreen icon -->
+    <symbol id="exit-fullscreen-icon" viewBox="0 0 24 24">
+      <path d="M9 3v6H3V7h4V3h2zm6 0h2v4h4v2h-6V3zM3 15h6v6H7v-4H3v-2zm12 0h6v2h-4v4h-2v-6z" fill="currentColor"/>
+    </symbol>
+    <!-- Play icon -->
+    <symbol id="play-icon" viewBox="0 0 24 24">
+      <polygon points="6,3 20,12 6,21" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Header -->
+<header id="header">
+  <a href="#home" class="logo-link" data-page="home">
+    <svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#1a6bff"/>
+      <path d="M20 52 L28 28 L36 28 L44 52 Z" fill="#0a1628" opacity="0.85"/>
+      <line x1="32" y1="32" x2="32" y2="48" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+      <polygon points="26,20 26,44 46,32" fill="#fff"/>
+    </svg>
+    <span class="logo-text">DAHALFLIX</span>
+  </a>
+  <nav id="main-nav" aria-label="Main navigation">
+    <a href="#home" data-page="home" aria-current="page">Home</a>
+    <a href="#youtube" data-page="youtube">YouTube</a>
+    <a href="#stremio" data-page="stremio">Stremio</a>
+  </nav>
+  <div id="header-tools">
+    <button id="search" aria-label="Search" class="icon-btn">
+      <svg width="22" height="22" aria-hidden="true"><use href="#search-icon"/></svg>
+    </button>
+    <button id="fullscreen" aria-label="Toggle fullscreen" aria-pressed="false" class="icon-btn">
+      <svg class="fs-enter" width="22" height="22" aria-hidden="true"><use href="#fullscreen-icon"/></svg>
+      <svg class="fs-exit" width="22" height="22" aria-hidden="true" style="display:none"><use href="#exit-fullscreen-icon"/></svg>
+    </button>
+    <span class="divider" aria-hidden="true"></span>
+    <span id="clock" aria-live="off"></span>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section id="hero">
+    <img id="backdrop" src="./assets/tt0816692.jpg" alt="" class="mirror" aria-hidden="true">
+    <div class="hero-gradient-top" aria-hidden="true"></div>
+    <div class="hero-gradient-left" aria-hidden="true"></div>
+    <div class="hero-gradient-bottom" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="hero-service">
+        <svg width="18" height="18" aria-hidden="true"><use href="#stremio"/></svg>
+        <span>STREMIO</span>
+      </div>
+      <h1 id="title">Interstellar</h1>
+      <div id="meta">
+        <span>2014</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Sci-Fi</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span class="rating">8.6</span>
+      </div>
+      <p id="description">The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.</p>
+      <div class="hero-actions">
+        <a href="https://web.stremio.com/#/detail/movie/tt0816692" id="watch" class="btn-primary">
+          <svg width="20" height="20" aria-hidden="true"><use href="#play-icon"/></svg>
+          Watch now
+        </a>
+        <a href="#" id="trailer" class="btn-glass">
+          <svg width="20" height="20" aria-hidden="true"><use href="#youtube"/></svg>
+          Trailer
+        </a>
+      </div>
+    </div>
+    <div class="hero-nav">
+      <button id="previous" class="hero-arrow" aria-label="Previous">
+        <svg width="24" height="24" aria-hidden="true"><use href="#left"/></svg>
+      </button>
+      <div id="dots"></div>
+      <button id="next" class="hero-arrow" aria-label="Next">
+        <svg width="24" height="24" aria-hidden="true"><use href="#right"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Shelves container - JS will populate -->
+  <div id="shelves"></div>
+</main>
+
+<!-- Player Dialog -->
+<dialog id="player" aria-label="YouTube player">
+  <div class="dialog-bar">
+    <strong id="videoTitle"></strong>
+    <a id="external" href="#" target="_blank" rel="noopener">Open in YouTube</a>
+    <button class="close" aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <div id="embed"></div>
+</dialog>
+
+<!-- Finder Dialog -->
+<dialog id="finder" aria-label="Search">
+  <form id="searchForm">
+    <input id="query" aria-label="Search or paste a YouTube link" type="search" placeholder="Search or paste a YouTube link" autocomplete="off">
+    <button class="close" type="button" aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </form>
+  <div id="choices"></div>
+  <div id="matches"></div>
+</dialog>
+
+</body>
+</html>
