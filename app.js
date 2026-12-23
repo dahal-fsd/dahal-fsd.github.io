@@ -41,6 +41,14 @@
     return 'https://web.stremio.com/#/search?search=' + encodeURIComponent(q);
   }
 
+  /* Check if a string is a valid https://web.stremio.com URL */
+  function isStremioUrl(str) {
+    try {
+      const u = new URL(str);
+      return u.protocol === 'https:' && u.origin === 'https://web.stremio.com' && !u.username && !u.password;
+    } catch (_) { return false; }
+  }
+
   /* Validate a YouTube URL (including shorts, youtu.be, watch?v=) */
   function extractYtId(url) {
     try {
@@ -68,19 +76,31 @@
   const videoTitleEl = $('#videoTitle');
   const externalLink = $('#external');
 
-  function openPlayer(ytId, title) {
+  function renderPlayerDialog(service, embedSrc, externalHref, title, ariaLabel, extText) {
     videoTitleEl.textContent = title || '';
-    externalLink.href = ytWatch(ytId);
+    externalLink.href = externalHref;
+    externalLink.textContent = extText;
+    playerDlg.setAttribute('aria-label', ariaLabel);
+    playerDlg.dataset.service = service;
     embedDiv.innerHTML = '';
     const iframe = document.createElement('iframe');
-    iframe.src = ytEmbed(ytId);
-    iframe.allow = 'fullscreen; autoplay';
+    iframe.src = embedSrc;
+    iframe.allow = 'fullscreen; autoplay; encrypted-media; picture-in-picture';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.title = title || 'YouTube video player';
+    iframe.title = title || ariaLabel;
     iframe.style.cssText = 'width:100%;height:100%;border:0';
     embedDiv.appendChild(iframe);
     playerDlg.showModal();
+  }
+
+  function openPlayer(ytId, title) {
+    renderPlayerDialog('youtube', ytEmbed(ytId), ytWatch(ytId), title, 'YouTube player', 'Open in YouTube');
+  }
+
+  function openStremio(url, title) {
+    if (finderDlg.open) finderDlg.close();
+    renderPlayerDialog('stremio', url, url, title || 'Stremio', 'Stremio player', 'Open in Stremio');
   }
 
   function closePlayer() {
@@ -93,6 +113,17 @@
     if (e.target === playerDlg) closePlayer();
   });
   playerDlg.addEventListener('close', function () { embedDiv.innerHTML = ''; });
+
+  /* Delegated click handler for Stremio anchors (normal left clicks only) */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    const a = e.target.closest('a[href]');
+    if (!a || a === externalLink || !isStremioUrl(a.href)) return;
+    e.preventDefault();
+    /* Derive title from context */
+    const title = a === watchLink ? titleEl.textContent : a.querySelector('strong')?.textContent;
+    openStremio(a.href, title);
+  });
 
   /* ── Finder dialog ────────────────────────────────────────────── */
   const finderDlg = $('#finder');
@@ -200,6 +231,16 @@
       return;
     }
 
+    /* Check if query is a Stremio URL */
+    if (isStremioUrl(raw)) {
+      const action = document.createElement('a');
+      action.className = 'action';
+      action.href = raw;
+      action.textContent = '▶ Play in Stremio';
+      choicesDiv.appendChild(action);
+      return;
+    }
+
     /* Filter catalog */
     const matchedVideos = (typeof videos !== 'undefined' ? videos : []).filter(function (v) {
       return v.title.toLowerCase().includes(q) || (v.channel && v.channel.toLowerCase().includes(q));
@@ -229,21 +270,6 @@
     choicesDiv.appendChild(stAction);
   });
 
-  /* Enter in query: if valid YT link, play; else submit search */
-  queryInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      const q = queryInput.value.trim();
-      if (!q) return;
-      const ytId = extractYtId(q);
-      if (ytId) {
-        e.preventDefault();
-        closeFinder();
-        openPlayer(ytId, '');
-      }
-      /* Otherwise let form submit / default behavior handle it */
-    }
-  });
-
   searchForm.addEventListener('submit', function (e) {
     e.preventDefault();
     const q = queryInput.value.trim();
@@ -252,8 +278,12 @@
     if (ytId) {
       closeFinder();
       openPlayer(ytId, '');
+    } else if (isStremioUrl(q)) {
+      openStremio(q, 'Stremio');
+    } else if (document.body.dataset.page === 'stremio') {
+      openStremio(stremioSearchUrl(q), 'Stremio search');
     } else {
-      location.href = document.body.dataset.page === 'stremio' ? stremioSearchUrl(q) : ytSearchUrl(q);
+      location.href = ytSearchUrl(q);
     }
   });
 

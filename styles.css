@@ -679,6 +679,16 @@ dialog::backdrop {
   width: min(100% - 24px, 1100px, (90vh - 80px) * 16 / 9);
 }
 
+/* Stremio includes its own catalog and source picker. */
+#player[data-service="stremio"] {
+  width: calc(100% - 24px);
+  max-width: 1440px;
+  max-height: calc(100% - 24px);
+}
+#player[data-service="stremio"] .dialog-bar { padding: 6px 12px; }
+#player[data-service="stremio"] #embed { aspect-ratio: auto; height: calc(100vh - 84px); height: calc(100dvh - 84px); }
+#embed iframe { display: block; }
+
 /* Finder dialog */
 #finder {
   max-width: 600px;
