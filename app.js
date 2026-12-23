@@ -132,6 +132,33 @@
   const videoTitleEl = $('#videoTitle');
   const externalLink = $('#external');
 
+  const playerVocalBtn = $('#playerVocalToggle');
+  let karaokeCtx = null;
+
+  function cleanSongTitle(raw) {
+    const base = String(raw || '').split('|')[0]
+      .replace(/[\(\[][^\)\]]*(karaoke|lyrics?|instrumental|official|video|audio|hd|4k|clean|version|full song|scrolling|sing[\s-]*along)[^\)\]]*[\)\]]/gi, ' ')
+      .replace(/\b(karaoke|with lyrics|lyrics?|instrumental|sing[\s-]*along|official video|official audio|clean version|full song)\b/gi, ' ')
+      .replace(/[-–—:]\s*$/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return base.length >= 2 ? base : String(raw || '').trim();
+  }
+
+  function syncPlayerVocalBtn() {
+    if (!playerVocalBtn) return;
+    if (!karaokeCtx) {
+      playerVocalBtn.hidden = true;
+      playerVocalBtn.disabled = false;
+      return;
+    }
+    playerVocalBtn.hidden = false;
+    playerVocalBtn.disabled = false;
+    playerVocalBtn.dataset.state = karaokeCtx.vocalsOn ? 'on' : 'off';
+    playerVocalBtn.textContent = karaokeCtx.vocalsOn ? '🎤 Vocals OFF' : '🎵 Vocals ON';
+    playerVocalBtn.title = karaokeCtx.vocalsOn ? 'Switch to karaoke (no vocals)' : 'Switch to original song with vocals';
+  }
+
   function renderPlayerDialog(service, embedSrc, externalHref, title, ariaLabel, extText) {
     videoTitleEl.textContent = title || '';
     externalLink.href = externalHref;
@@ -140,6 +167,7 @@
     playerDlg.setAttribute('aria-label', ariaLabel);
     playerDlg.dataset.service = service;
     if (playerLoginBtn) playerLoginBtn.hidden = service !== 'stremio' || embedSrc === loginUrl;
+    if (playerVocalBtn) playerVocalBtn.hidden = true;
     embedDiv.innerHTML = '';
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
@@ -154,16 +182,26 @@
   }
 
   function openPlayer(ytId, title) {
+    karaokeCtx = null;
     renderPlayerDialog('youtube', ytEmbed(ytId), ytWatch(ytId), title, 'YouTube player', 'Open in YouTube');
   }
 
+  function openKaraokePlayer(ytId, title, vocalsOn) {
+    karaokeCtx = { id: ytId, title: title || 'Karaoke', vocalsOn: Boolean(vocalsOn) };
+    renderPlayerDialog('youtube', ytEmbed(ytId), ytWatch(ytId), karaokeCtx.title, 'Karaoke player', 'Open in YouTube');
+    syncPlayerVocalBtn();
+  }
+
   function openStremio(url, title) {
+    karaokeCtx = null;
     if (finderDlg.open) finderDlg.close();
     if (direct) { location.assign(url); return; }
     renderPlayerDialog('stremio', url, url, title || 'Stremio', 'Stremio player', 'Open in Stremio');
   }
 
   function closePlayer() {
+    karaokeCtx = null;
+    if (playerVocalBtn) playerVocalBtn.hidden = true;
     embedDiv.innerHTML = '';
     playerDlg.close();
   }
@@ -172,7 +210,50 @@
   playerDlg.addEventListener('click', function (e) {
     if (e.target === playerDlg) closePlayer();
   });
-  playerDlg.addEventListener('close', function () { embedDiv.innerHTML = ''; });
+  playerDlg.addEventListener('close', function () {
+    karaokeCtx = null;
+    if (playerVocalBtn) playerVocalBtn.hidden = true;
+    embedDiv.innerHTML = '';
+  });
+
+  if (playerVocalBtn) {
+    playerVocalBtn.addEventListener('click', async function () {
+      if (!karaokeCtx) return;
+      const prevCtx = karaokeCtx;
+      const targetVocals = !prevCtx.vocalsOn;
+      const base = cleanSongTitle(prevCtx.title);
+      const q = base + (targetVocals ? ' lyrics' : ' karaoke lyrics');
+      const gwSessionUrl = getGatewaySessionUrl();
+      if (!gwSessionUrl) {
+        playerVocalBtn.textContent = 'Pair screen first';
+        playerVocalBtn.disabled = true;
+        window.open(ytSearchUrl(q), '_blank', 'noopener');
+        setTimeout(function () { if (karaokeCtx === prevCtx) syncPlayerVocalBtn(); }, 2000);
+        return;
+      }
+      playerVocalBtn.disabled = true;
+      playerVocalBtn.textContent = 'Switching…';
+      try {
+        const resp = await fetch(gwSessionUrl + 'yt-search?q=' + encodeURIComponent(q), {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        const items = Array.isArray(data.results) ? data.results.filter(function (x) {
+          return x && typeof x.id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(x.id);
+        }) : [];
+        if (!items.length) throw new Error('Empty');
+        const pick = items.find(function (x) { return x.id !== prevCtx.id; }) || items[0];
+        if (karaokeCtx !== prevCtx) return;
+        openKaraokePlayer(pick.id, pick.title, targetVocals);
+      } catch (_) {
+        if (karaokeCtx !== prevCtx) return;
+        playerVocalBtn.textContent = 'Not found';
+        setTimeout(function () { if (karaokeCtx === prevCtx) syncPlayerVocalBtn(); }, 1800);
+      }
+    });
+  }
 
   const playerLoginBtn = $('#playerLogin');
   if (playerLoginBtn) {
@@ -219,7 +300,7 @@
   $('#search').addEventListener('click', openFinder);
 
   /* Build a card for a video or movie */
-  function makeVideoCard(video) {
+  function makeVideoCard(video, onPlay) {
     const btn = document.createElement('button');
     btn.className = 'card';
     btn.type = 'button';
@@ -246,7 +327,8 @@
     btn.appendChild(small);
     btn.addEventListener('click', function () {
       closeFinder();
-      openPlayer(video.id, video.title);
+      if (typeof onPlay === 'function') onPlay(video);
+      else openPlayer(video.id, video.title);
     });
     return btn;
   }
@@ -647,13 +729,31 @@
     goBtn.style.minHeight = '46px';
     goBtn.textContent = 'Search';
 
-    const modeLabel = document.createElement('label');
-    modeLabel.className = 'karaoke-mode-toggle';
-    const modeCheck = document.createElement('input');
-    modeCheck.type = 'checkbox';
-    modeCheck.checked = true;
-    modeLabel.appendChild(modeCheck);
-    modeLabel.appendChild(document.createTextNode(' Karaoke lyrics'));
+    let vocalsOn = false;
+
+    const seg = document.createElement('div');
+    seg.className = 'vocal-segment';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Vocals mode');
+
+    const offBtn = document.createElement('button');
+    offBtn.type = 'button';
+    offBtn.className = 'vocal-seg-btn active';
+    offBtn.dataset.mode = 'off';
+    offBtn.setAttribute('aria-pressed', 'true');
+    offBtn.textContent = '🎤 Vocals OFF';
+    offBtn.title = 'Karaoke instrumental with lyrics';
+
+    const onBtn = document.createElement('button');
+    onBtn.type = 'button';
+    onBtn.className = 'vocal-seg-btn';
+    onBtn.dataset.mode = 'on';
+    onBtn.setAttribute('aria-pressed', 'false');
+    onBtn.textContent = '🎵 Vocals ON';
+    onBtn.title = 'Original singer with lyrics';
+
+    seg.appendChild(offBtn);
+    seg.appendChild(onBtn);
 
     const ytSearchBtn = document.createElement('a');
     ytSearchBtn.className = 'embed-btn';
@@ -666,7 +766,7 @@
     form.appendChild(inp);
     form.appendChild(goBtn);
     toolbar.appendChild(form);
-    toolbar.appendChild(modeLabel);
+    toolbar.appendChild(seg);
     toolbar.appendChild(ytSearchBtn);
     shelvesContainer.appendChild(toolbar);
 
@@ -674,11 +774,11 @@
     const chipsRow = document.createElement('div');
     chipsRow.className = 'karaoke-chips';
     [
-      'Bollywood Karaoke',
-      'Nepali Karaoke',
+      'Bollywood',
+      'Nepali',
       '80s / 90s Hits',
-      'Disney Sing-Along',
-      'Classic Rock Karaoke',
+      'Disney',
+      'Classic Rock',
       'Road Trip Hits',
     ].forEach(function (label) {
       const chip = document.createElement('button');
@@ -712,16 +812,37 @@
     function effectiveQuery(raw) {
       const clean = (raw || '').trim();
       if (!clean) return '';
-      if (modeCheck.checked && !/\b(karaoke|lyrics|instrumental)\b/i.test(clean)) {
-        return clean + ' karaoke lyrics';
+      if (vocalsOn) {
+        const stripped = clean.replace(/\b(karaoke|instrumental)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+        const base = stripped || clean;
+        return /\blyrics?\b/i.test(base) ? base : base + ' lyrics';
+      }
+      if (!/\b(karaoke|instrumental)\b/i.test(clean)) {
+        return /\blyrics?\b/i.test(clean) ? clean + ' karaoke' : clean + ' karaoke lyrics';
       }
       return clean;
     }
 
     function updateYtFallbackLink(raw) {
       const eq = effectiveQuery(raw);
-      ytSearchBtn.href = ytSearchUrl(eq || 'road trip karaoke lyrics');
+      ytSearchBtn.href = ytSearchUrl(eq || (vocalsOn ? 'road trip hits lyrics' : 'road trip karaoke lyrics'));
     }
+
+    function setVocalsMode(nextOn) {
+      vocalsOn = Boolean(nextOn);
+      offBtn.classList.toggle('active', !vocalsOn);
+      offBtn.setAttribute('aria-pressed', String(!vocalsOn));
+      onBtn.classList.toggle('active', vocalsOn);
+      onBtn.setAttribute('aria-pressed', String(vocalsOn));
+      updateYtFallbackLink(inp.value);
+      const val = inp.value.trim();
+      if (val && !extractYtId(val)) {
+        runYouTubeSearch(val);
+      }
+    }
+
+    offBtn.addEventListener('click', function () { if (vocalsOn) setVocalsMode(false); });
+    onBtn.addEventListener('click', function () { if (!vocalsOn) setVocalsMode(true); });
 
     function renderQueue() {
       const q = loadKaraokeQueue();
@@ -744,7 +865,7 @@
           const next = cur.shift();
           saveKaraokeQueue(cur);
           renderQueue();
-          openPlayer(next.id, next.title);
+          openKaraokePlayer(next.id, next.title, Boolean(next.vocalsOn));
         });
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
@@ -792,7 +913,7 @@
           cur.splice(idx, 1);
           saveKaraokeQueue(cur);
           renderQueue();
-          openPlayer(song.id, song.title);
+          openKaraokePlayer(song.id, song.title, Boolean(song.vocalsOn));
         });
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
@@ -883,8 +1004,9 @@
       btn.appendChild(art);
       btn.appendChild(strong);
       btn.appendChild(small);
+      const resultVocalsOn = vocalsOn;
       btn.addEventListener('click', function () {
-        openPlayer(item.id, item.title);
+        openKaraokePlayer(item.id, item.title, resultVocalsOn);
       });
 
       const qBtn = document.createElement('button');
@@ -894,7 +1016,7 @@
       qBtn.addEventListener('click', function () {
         const cur = loadKaraokeQueue();
         if (!cur.some(function (x) { return x.id === item.id; })) {
-          cur.push({ id: item.id, title: item.title, channel: item.channel || 'YouTube' });
+          cur.push({ id: item.id, title: item.title, channel: item.channel || 'YouTube', vocalsOn: resultVocalsOn });
           saveKaraokeQueue(cur);
           renderQueue();
         }
@@ -980,7 +1102,9 @@
     function makeKaraokeCard(song) {
       const wrap = document.createElement('div');
       wrap.className = 'karaoke-card-wrap';
-      const card = makeVideoCard(song);
+      const card = makeVideoCard(song, function (v) {
+        openKaraokePlayer(v.id, v.title, false);
+      });
       const qBtn = document.createElement('button');
       qBtn.type = 'button';
       qBtn.className = 'karaoke-q-btn';
@@ -988,7 +1112,7 @@
       qBtn.addEventListener('click', function () {
         const cur = loadKaraokeQueue();
         if (!cur.some(function (x) { return x.id === song.id; })) {
-          cur.push({ id: song.id, title: song.title, channel: song.channel || 'Karaoke' });
+          cur.push({ id: song.id, title: song.title, channel: song.channel || 'Karaoke', vocalsOn: false });
           saveKaraokeQueue(cur);
           renderQueue();
         }
@@ -1036,10 +1160,6 @@
       renderCatalog(val);
     });
 
-    modeCheck.addEventListener('change', function () {
-      updateYtFallbackLink(inp.value);
-    });
-
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       const val = inp.value.trim();
@@ -1047,12 +1167,12 @@
       const ytId = extractYtId(val);
       if (ytId) {
         const cur = loadKaraokeQueue();
-        cur.push({ id: ytId, title: 'Custom Karaoke Track', channel: 'YouTube link' });
+        cur.push({ id: ytId, title: 'Custom Karaoke Track', channel: 'YouTube link', vocalsOn: vocalsOn });
         saveKaraokeQueue(cur);
         renderQueue();
         inp.value = '';
         updateYtFallbackLink('');
-        openPlayer(ytId, 'Karaoke');
+        openKaraokePlayer(ytId, 'Karaoke', vocalsOn);
         return;
       }
       renderCatalog(val);
